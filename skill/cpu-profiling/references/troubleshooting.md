@@ -18,9 +18,11 @@
   `-fno-omit-frame-pointer`. Many distro libraries omit them, which gives 1-2 frame stacks.
   Options: rebuild your service with frame pointers (cheapest), or set `call_graph = dwarf`
   (complete stacks, but about 10x the data and overhead; use it only temporarily).
-- **Leaf functions lose their caller.** GCC omits the frame pointer in leaf functions even
-  with `-fno-omit-frame-pointer`, so a stack shows `main;hot_leaf` instead of
-  `main;caller;hot_leaf`. Add `-mno-omit-leaf-frame-pointer` to the build flags.
+- **A caller is missing right under a hot leaf** (`main;hot_leaf` instead of
+  `main;caller;hot_leaf`). GCC drops the frame-pointer setup in leaf functions at `-O1`
+  and above, so the unwinder skips the leaf's direct caller. The leaf itself and its
+  self% are still correct. `-mno-omit-leaf-frame-pointer` fixes it on recent compilers
+  (gcc 12 ignored it in our tests); `-O0` always does. Remember this when you name the caller.
 - **Stripped binaries** show `[binary-name]`. Install debug symbols (`*-dbgsym`, `debuginfo`).
 - **JIT runtimes.** perf reads `/tmp/perf-<pid>.map` automatically:
   - Java: `-XX:+PreserveFramePointer` plus perf-map-agent (or async-profiler for deep work)

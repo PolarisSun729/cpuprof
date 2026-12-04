@@ -1,5 +1,5 @@
 /* CPU burner with recognizable function names for the end-to-end test.
- * gcc -O1 -g -fno-omit-frame-pointer -fno-inline -o hot hot.c ; ./hot <seconds> */
+ * gcc -O0 -g -fno-omit-frame-pointer -o hot hot.c ; ./hot <seconds> */
 #include <stdlib.h>
 #include <time.h>
 

@@ -30,7 +30,7 @@ else bad "unit/component tests"; tail -30 "$OUT/unittest.log"; fi
 
 step "2. install as a systemd service (slice ${SLICE}s for the test)"
 # the CPU burner needs a working C toolchain (gcc alone may lack libc headers)
-echo '#include <stdlib.h>' | gcc -x c -E - >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc libc6-dev >/dev/null 2>&1
+echo "#include <stdlib.h>" | gcc -x c -E - >/dev/null 2>&1 || { apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc libc6-dev; } >/dev/null 2>&1
 systemctl stop cpuprof 2>/dev/null; rm -rf /var/lib/cpuprof
 "$HERE/install.sh" --no-start > "$OUT/install.log" 2>&1 && ok "install.sh + preflight" || { bad "install.sh"; cat "$OUT/install.log"; }
 cat "$OUT/install.log"
@@ -44,8 +44,8 @@ step "3. quiet baseline period (45s)"
 T_IDLE=$(date +%s); sleep 45
 
 step "4. incident: burn CPU in hot_spin_loop for 45s"
-# -mno-omit-leaf-frame-pointer: without it the caller of a leaf function is lost in fp unwinding
-gcc -O1 -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-inline -o /tmp/hot "$HERE/tests/hot.c" || bad "compile hot.c"
+# -O0 keeps a frame in every function (gcc 12 ignores -mno-omit-leaf-frame-pointer), so the chain main;handle_request;hot_spin_loop is complete
+gcc -O0 -g -fno-omit-frame-pointer -o /tmp/hot "$HERE/tests/hot.c" || bad "compile hot.c"
 T_HOT_START=$(date +%s); /tmp/hot 45 & HOTPID=$!
 sleep 22; T_HOT=$(date +%s); wait $HOTPID; T_HOT_END=$(date +%s)
 echo "hot pid $HOTPID ran $(date -d @$T_HOT_START +%T) ~ $(date -d @$T_HOT_END +%T); asking about $(date -d @$T_HOT +%T)"
