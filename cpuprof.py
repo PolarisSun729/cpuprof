@@ -805,6 +805,8 @@ class Daemon(object):
             self.perf = None
             self.schedule_restart(now, "perf exited with code %s" % rc)
             return
+        # perf health = perf producing slices, independent of how fast they get processed
+        self.last_slice_seen = max(self.last_slice_seen, self.newest_slice_mtime())
         stall_after = cfg.stall_factor * cfg.slice_seconds + cfg.stall_grace
         if now - self.last_slice_seen > stall_after:
             log("no new slice for %.0fs (limit %.0fs): perf looks stuck, restarting", now - self.last_slice_seen, stall_after)
@@ -813,6 +815,21 @@ class Daemon(object):
             return
         if now - self.perf_started > 300:
             self.backoff = 1.0
+
+    def newest_slice_mtime(self):
+        newest = 0.0
+        run_dir = os.path.join(self.cfg.raw_dir, self.run_id or "")
+        try:
+            names = os.listdir(run_dir)
+        except OSError:
+            return newest
+        for name in names:
+            if name.startswith("perf.data."):
+                try:
+                    newest = max(newest, os.path.getmtime(os.path.join(run_dir, name)))
+                except OSError:
+                    pass
+        return newest
 
     def schedule_restart(self, now, reason):
         self.restarts += 1

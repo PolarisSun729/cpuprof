@@ -29,7 +29,8 @@ if (cd "$HERE" && python3 -m unittest discover -s tests -v) > "$OUT/unittest.log
 else bad "unit/component tests"; tail -30 "$OUT/unittest.log"; fi
 
 step "2. install as a systemd service (slice ${SLICE}s for the test)"
-command -v gcc >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc >/dev/null 2>&1
+# the CPU burner needs a working C toolchain (gcc alone may lack libc headers)
+echo '#include <stdlib.h>' | gcc -x c -E - >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc libc6-dev >/dev/null 2>&1
 systemctl stop cpuprof 2>/dev/null; rm -rf /var/lib/cpuprof
 "$HERE/install.sh" --no-start > "$OUT/install.log" 2>&1 && ok "install.sh + preflight" || { bad "install.sh"; cat "$OUT/install.log"; }
 cat "$OUT/install.log"
@@ -43,7 +44,8 @@ step "3. quiet baseline period (45s)"
 T_IDLE=$(date +%s); sleep 45
 
 step "4. incident: burn CPU in hot_spin_loop for 45s"
-gcc -O1 -g -fno-omit-frame-pointer -fno-inline -o /tmp/hot "$HERE/tests/hot.c"
+# -mno-omit-leaf-frame-pointer: without it the caller of a leaf function is lost in fp unwinding
+gcc -O1 -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-inline -o /tmp/hot "$HERE/tests/hot.c" || bad "compile hot.c"
 T_HOT_START=$(date +%s); /tmp/hot 45 & HOTPID=$!
 sleep 22; T_HOT=$(date +%s); wait $HOTPID; T_HOT_END=$(date +%s)
 echo "hot pid $HOTPID ran $(date -d @$T_HOT_START +%T) ~ $(date -d @$T_HOT_END +%T); asking about $(date -d @$T_HOT +%T)"
@@ -119,9 +121,13 @@ sleep 3; n=$(pgrep -fc '^perf record'); [ "$n" -eq 1 ] && ok "exactly one perf r
 step "12. retention: total size cap on a copy of the real data"
 rm -rf /tmp/cpuprof-gc && cp -a /var/lib/cpuprof /tmp/cpuprof-gc
 printf '[cpuprof]\ndata_dir = /tmp/cpuprof-gc\nmax_total_mb = 0.05\nraw_max_mb = 0\n' > /tmp/cpuprof-gc.conf
-before=$(du -sb /tmp/cpuprof-gc | cut -f1); cpuprof -c /tmp/cpuprof-gc.conf gc; after=$(du -sb /tmp/cpuprof-gc | cut -f1)
-echo "before $before bytes, after $after bytes"
-[ "$after" -le 52429 ] && ok "gc enforced the 50KB cap ($before -> $after bytes)" || bad "gc cap ($after)"
+# what GC may delete: symbolized segments + processed raw slices (not perf's in-progress file or state)
+deletable() { find /tmp/cpuprof-gc/data /tmp/cpuprof-gc/raw -type f \( -name '*.folded.gz' -o -name 'perf.data.*.done' \) -printf '%s\n' | awk '{s+=$1} END {print s+0}'; }
+before=$(deletable); segs0=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
+cpuprof -c /tmp/cpuprof-gc.conf gc
+after=$(deletable); segs1=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
+echo "deletable data: before $before bytes ($segs0 segments), after $after bytes ($segs1 segments); total dir $(du -sb /tmp/cpuprof-gc | cut -f1) bytes"
+[ "$after" -le 52429 ] && [ "$segs1" -lt "$segs0" ] && ok "gc enforced the 50KB cap ($before -> $after bytes of data)" || bad "gc cap ($after)"
 
 step "13. low-disk protection pauses perf"
 printf '[cpuprof]\ndata_dir = /tmp/cpuprof-low\nmin_free_pct = 99.9\nresume_free_pct = 99.9\n' > /tmp/cpuprof-low.conf
