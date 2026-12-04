@@ -1,0 +1,32 @@
+# /etc/cpuprof.conf - all keys are optional; these are the defaults.
+[cpuprof]
+data_dir = /var/lib/cpuprof
+perf_bin = perf
+
+# cpu-clock is a software event: works on bare metal, VMs (no PMU passthrough) and containers.
+# On bare metal you may use "cycles" instead.
+event = cpu-clock
+# 99 Hz, not 100: avoids sampling in lockstep with timer ticks
+frequency = 99
+# fp (frame pointers, cheapest) | dwarf (complete stacks, ~10x more data) | lbr (Intel only)
+call_graph = fp
+# perf rotates its output every slice_seconds; queries are still accurate to 1 second
+slice_seconds = 60
+
+# --- retention: whichever limit is hit first removes the oldest data
+retention_hours = 72
+max_total_mb = 2048
+# raw perf.data kept for `perf report` deep dives (counts toward max_total_mb)
+raw_keep_minutes = 30
+raw_max_mb = 500
+# pause perf when the filesystem has less free space than this, resume above resume_free_pct
+min_free_pct = 10
+resume_free_pct = 15
+
+# warn in `query`/`status` when CPU steal (VM) exceeds this percentage
+steal_warn_pct = 10
+gc_interval = 60
+# restart perf if no slice appeared for stall_factor * slice_seconds + 30 s
+stall_factor = 2
+# run perf script with nice 19 + ionice idle
+low_priority = yes

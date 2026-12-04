@@ -52,6 +52,7 @@ DEFAULTS = {
     "steal_warn_pct": "10",
     "gc_interval": "60",
     "stall_factor": "2",
+    "stall_grace_seconds": "30",
     "low_priority": "yes",
 }
 
@@ -86,6 +87,7 @@ class Config(object):
         self.steal_warn_pct = float(g("steal_warn_pct"))
         self.gc_interval = int(g("gc_interval"))
         self.stall_factor = float(g("stall_factor"))
+        self.stall_grace = float(g("stall_grace_seconds"))
         self.low_priority = str(g("low_priority")).lower() in ("1", "yes", "true", "on")
         if self.call_graph not in ("fp", "dwarf", "lbr"):
             raise ValueError("call_graph must be fp, dwarf or lbr")
@@ -661,6 +663,15 @@ def perf_probe(cfg, realtime):
         _rm(tmp)
 
 
+def _die_with_parent():
+    """preexec_fn: perf gets SIGTERM (and flushes) if the daemon dies, so it is never orphaned."""
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGTERM)   # PR_SET_PDEATHSIG
+    except Exception:
+        pass
+
+
 def perf_record_cmd(cfg, out_path, clock):
     cmd = [cfg.perf_bin, "record", "-e", cfg.event, "-F", str(cfg.frequency), "-a"]
     cmd += {"fp": ["-g"], "dwarf": ["--call-graph", "dwarf,16384"], "lbr": ["--call-graph", "lbr"]}[cfg.call_graph]
@@ -794,7 +805,7 @@ class Daemon(object):
             self.perf = None
             self.schedule_restart(now, "perf exited with code %s" % rc)
             return
-        stall_after = cfg.stall_factor * cfg.slice_seconds + 30
+        stall_after = cfg.stall_factor * cfg.slice_seconds + cfg.stall_grace
         if now - self.last_slice_seen > stall_after:
             log("no new slice for %.0fs (limit %.0fs): perf looks stuck, restarting", now - self.last_slice_seen, stall_after)
             self.stop_perf()
@@ -823,7 +834,8 @@ class Daemon(object):
             json.dump(meta, f)
         logf = open(os.path.join(run_dir, "perf.log"), "ab")
         try:
-            self.perf = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=run_dir)
+            self.perf = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=run_dir,
+                                         preexec_fn=_die_with_parent if sys.platform.startswith("linux") else None)
         except OSError as e:
             self.perf = None
             self.schedule_restart(now, "cannot start perf: %s" % e)
@@ -1279,7 +1291,7 @@ def cmd_status(args):
         if st.get("last_slice"):
             lag = time.time() - st["last_slice"]
             print("slices : %s processed since start, last one %.0fs ago" % (st.get("slices_ok"), lag))
-            limit = float(cfg.stall_factor) * cfg.slice_seconds + 30
+            limit = cfg.stall_factor * cfg.slice_seconds + cfg.stall_grace
             if alive and lag > limit:
                 healthy = False
         if st.get("last_error"):
