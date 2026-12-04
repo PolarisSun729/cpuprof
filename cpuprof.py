@@ -612,11 +612,12 @@ def process_slice(cfg, path):
     return entry
 
 
-def process_pending(cfg, on_slice=None):
+def process_pending(cfg, on_slice=None, settle=1.0):
+    """settle: skip slices renamed less than this many seconds ago (0 once perf has exited)."""
     done = []
     for path in pending_slices(cfg):
         try:
-            if time.time() - os.path.getmtime(path) < 1.0:
+            if settle and time.time() - os.path.getmtime(path) < settle:
                 continue   # just renamed by perf, give it a moment
         except OSError:
             continue
@@ -755,7 +756,8 @@ class Daemon(object):
         log("stopping")
         self.stop_perf()
         self.steal.flush()
-        process_pending(self.cfg, self._on_slice)   # flush the final slice perf wrote on SIGINT
+        worker.join(timeout=120)   # let an in-flight slice finish before the final drain
+        process_pending(self.cfg, self._on_slice, settle=0)   # perf is gone: flush its final slice
         self.write_state("stopped")
         return 0
 
