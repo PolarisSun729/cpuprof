@@ -121,12 +121,14 @@ sleep 3; n=$(pgrep -fc '^perf record'); [ "$n" -eq 1 ] && ok "exactly one perf r
 step "12. retention: total size cap on a copy of the real data"
 # symbolized history only (no raw/perf.data), cap at half its size: the oldest must go, the newest must stay
 rm -rf /tmp/cpuprof-gc && mkdir -p /tmp/cpuprof-gc && cp -a /var/lib/cpuprof/data /var/lib/cpuprof/index.jsonl /tmp/cpuprof-gc/
-before=$(du -sb /tmp/cpuprof-gc | cut -f1); segs0=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
+# file bytes, like GC counts them (du would add 4K per directory gc creates)
+fbytes() { find /tmp/cpuprof-gc -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}'; }
+before=$(fbytes); segs0=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
 newest0=$(tail -1 /tmp/cpuprof-gc/index.jsonl | python3 -c "import json,sys;print(json.load(sys.stdin)['end'])")
 cap=$(python3 -c "print(round($before / 2 / 1048576, 4))")
 printf '[cpuprof]\ndata_dir = /tmp/cpuprof-gc\nmax_total_mb = %s\nretention_hours = 1000\n' "$cap" > /tmp/cpuprof-gc.conf
 cpuprof -c /tmp/cpuprof-gc.conf gc
-after=$(du -sb /tmp/cpuprof-gc | cut -f1); segs1=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
+after=$(fbytes); segs1=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
 newest1=$(tail -1 /tmp/cpuprof-gc/index.jsonl | python3 -c "import json,sys;print(json.load(sys.stdin)['end'])")
 limit=$(python3 -c "print(int($cap * 1048576))")
 echo "cap ${cap}MB ($limit bytes): before $before bytes / $segs0 segments, after $after bytes / $segs1 segments"
