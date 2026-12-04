@@ -1,0 +1,25 @@
+[Unit]
+Description=cpuprof - 7x24 continuous CPU profiling black box (perf)
+Documentation=https://github.com/PolarisSun729/cpuprof
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/cpuprof -c /etc/cpuprof.conf daemon
+Restart=always
+RestartSec=5
+# perf gets SIGINT from the daemon to flush its last slice; give it time
+KillSignal=SIGTERM
+TimeoutStopSec=40
+# keep the black box from hurting the workload it is watching
+Nice=10
+CPUQuota=20%
+MemoryMax=512M
+IOSchedulingClass=idle
+# perf needs these for system-wide sampling
+User=root
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target
