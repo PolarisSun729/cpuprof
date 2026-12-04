@@ -1,0 +1,150 @@
+sh  117215/117215  [000] 1796370563.779280: 
+	    55b7e4da8472 [unknown] (/usr/bin/dash)
+	    55b7e4dae5cb [unknown] (/usr/bin/dash)
+	    7fff6d26f450 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.779312: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.789381: 
+	    7f710c6ce040 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	              15 [unknown] ([unknown])
+	  71652d003d2100 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.789415: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.799481: 
+	    55b7e4dad27c [unknown] (/usr/bin/dash)
+	    55b7e4dae5cb [unknown] (/usr/bin/dash)
+	    7fff6d26f450 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.799516: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.809582: 
+	    55b7e4db1719 [unknown] (/usr/bin/dash)
+	    7fff6d26f450 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.809613: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.819683: 
+	    55b7e4dae771 [unknown] (/usr/bin/dash)
+	    55b7e9c46688 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.819724: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.829784: 
+	    7f710c6ddbff [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	    55b7e9c46678 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.829820: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.839885: 
+	    7f710c6ce064 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	              17 [unknown] ([unknown])
+	2d004c2d00472d00 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.839920: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.849986: 
+	    55b7e4db8a7e [unknown] (/usr/bin/dash)
+	               9 [unknown] ([unknown])
+	2d00732d006b2d00 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.850023: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.860088: 
+	    7f710c59898f __sigsetjmp (/usr/lib/x86_64-linux-gnu/libc.so.6)
+
+swapper       0/0       [001] 1796370563.860122: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.870188: 
+	    7f710c6cdc74 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	    55b7e9c46698 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.870224: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.880289: 
+	    55b7e4db9869 [unknown] (/usr/bin/dash)
+	    303232320000 [unknown] ([unknown])
+
+swapper       0/0       [001] 1796370563.880325: 
+	ffffffffa38bc56f pv_native_safe_halt ([kernel.kallsyms])
+	ffffffffa38be309 default_idle ([kernel.kallsyms])
+	ffffffffa38be5b9 default_idle_call ([kernel.kallsyms])
+	ffffffffa2d27e79 do_idle ([kernel.kallsyms])
+	ffffffffa2d280b9 cpu_startup_entry ([kernel.kallsyms])
+	ffffffffa2c8261e start_secondary ([kernel.kallsyms])
+	ffffffffa2c3c47d common_startup_64 ([kernel.kallsyms])
+
+sh  117215/117215  [000] 1796370563.890392: 
+	    7f710c6db036 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	    55b7e4dae5cb [unknown] (/usr/bin/dash)
