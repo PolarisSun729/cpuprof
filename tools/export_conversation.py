@@ -5,7 +5,7 @@ Keeps only the dialogue, verbatim: every user message and every assistant reply.
 Tool calls, tool output, system reminders, injected skill bodies, task notifications and
 interruption markers are left out; the user's e-mail address is masked.
 
-usage: python tools/export_conversation.py [--insert FILE:PREFIX] <session.jsonl> [...] > docs/conversation.md
+usage: python tools/export_conversation.py [--insert FILE:PREFIX] <session.jsonl> [...] > docs/main_conversation_with_claude.md
 
 --insert FILE:PREFIX  splice FILE (e.g. the design doc's comment threads, which live outside
                       the transcript) in just before the first user message starting with PREFIX
@@ -78,7 +78,7 @@ def tidy(text):
     text = re.sub(r"\[Request interrupted by user[^\]]*\]", "", text)
     # a paste of an earlier version of this very export would repeat the whole dialogue
     text = re.sub(r"<pasted_content[^>]*>\s*# AI 对话完整导出.*?</pasted_content[^>]*>",
-                  "（粘贴了上一版 docs/conversation.md 的全文，此处省略）", text, flags=re.S)
+                  "（粘贴了上一版 docs/main_conversation_with_claude.md 的全文，此处省略）", text, flags=re.S)
     text = re.sub(r"</?pasted_content[^>]*>", "", text).strip()
     if text.startswith(("Base directory for this skill", "<command-", "<local-command",
                         "This session is being continued", "<system-reminder>")):

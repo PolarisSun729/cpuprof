@@ -1,0 +1,7 @@
+daemon : running (pid 472512, heartbeat 0s ago)
+perf   : pid 472538, clock=realtime, restarts=0
+slices : 0 processed since start, last one 20s ago
+steal  : 0.8% (last minute)
+data   : 2026-12-04 16:20:59 ~ 2026-12-04 16:23:41, 8 segments, 5704 busy samples
+disk   : 6.9 MB used of 2048 MB cap, 90.6% free on the filesystem
+health : OK

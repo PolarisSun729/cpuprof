@@ -1,0 +1,4 @@
+perf record : 0.47% of one CPU
+daemon+perf script (incl. children): 1.85% of one CPU
+total       : 2.32% of one CPU = 1.16% of the 2-CPU machine
+6.5M	/var/lib/cpuprof

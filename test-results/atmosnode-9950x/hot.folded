@@ -1,0 +1,4 @@
+hot;[libc.so.6];main;handle_request;hot_spin_loop 2831
+hot;[libc.so.6];main;handle_request;hot_spin_loop;asm_common_interrupt_[k];common_interrupt_[k];__irq_exit_rcu_[k];handle_softirqs_[k];net_rx_action_[k];__napi_poll_[k];virtnet_poll_[k];napi_complete_done_[k];netif_receive_skb_list_internal_[k];__netif_receive_skb_list_core_[k];arp_process_[k];ip_route_input_noref_[k];ip_route_input_slow_[k];rt_dst_alloc_[k] 1
+hot;[libc.so.6];main;handle_request;hot_spin_loop;asm_common_interrupt_[k];common_interrupt_[k];__irq_exit_rcu_[k];handle_softirqs_[k];net_rx_action_[k];__napi_poll_[k];virtnet_poll_[k];napi_complete_done_[k];netif_receive_skb_list_internal_[k];__netif_receive_skb_list_core_[k];ip_list_rcv_[k];ip_sublist_rcv_[k];nf_hook_slow_list_[k];nf_hook_slow_[k];nf_conntrack_in_[k];ipv4_get_l4proto_[k] 1
+hot;[libc.so.6];main;handle_request;warm_helper 236

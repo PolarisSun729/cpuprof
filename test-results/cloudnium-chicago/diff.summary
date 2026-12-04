@@ -1,0 +1,11 @@
+== target
+window : 2026-12-04 08:21:41 ~ 2026-12-04 08:22:11 (31s), 3 segment(s), coverage 100%
+samples: 3165 busy, 2973 idle, 3165 selected for the graph
+cpu    : 51.6% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%
+== baseline
+window : 2026-12-04 08:20:56 ~ 2026-12-04 08:21:26 (31s), 2 segment(s), coverage 100%
+samples: 83 busy, 6055 idle, 83 selected for the graph
+cpu    : 1.4% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.0%
+wrote /root/cpuprof-e2e/diff.svg

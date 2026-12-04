@@ -1,0 +1,9 @@
+   delta   target     base  function (self time)
+ +88.75%   88.75%    0.00%  hot_spin_loop
+  +7.90%    7.90%    0.00%  warm_helper
+  +0.28%    0.28%    0.00%  exit_to_user_mode_prepare_[k]
+  +0.03%    0.03%    0.00%  show_map_vma_[k]
+  +0.03%    0.03%    0.00%  schedule_timeout_[k]
+  +0.03%    0.03%    0.00%  schedule_hrtimeout_range_clock_[k]
+  +0.03%    0.03%    0.00%  next_uptodate_page_[k]
+  +0.03%    0.03%    0.00%  memcpy_[k]

@@ -1,0 +1,9 @@
+   delta   target     base  function (self time)
+ +87.24%   87.24%    0.00%  hot_spin_loop
+  +7.65%    7.65%    0.00%  warm_helper
+  +0.09%    0.09%    0.00%  format_decode_[k]
+  +0.09%    0.09%    0.00%  exit_to_user_mode_prepare_[k]
+  +0.06%    0.06%    0.00%  xlog_cil_commit_[k]
+  +0.06%    0.06%    0.00%  update_iter_[k]
+  +0.06%    0.06%    0.00%  s_show_[k]
+  +0.06%    0.06%    0.00%  handle_softirqs_[k]

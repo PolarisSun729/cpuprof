@@ -44,7 +44,9 @@
 
 ## Overhead and footprint
 
-Measured with the default config: perf plus the daemon used about 0.6% to 0.9% of one
-CPU on idle 1-2 vCPU KVM guests. The full results are in `test-results/` in the repo. The
+Measured on four idle 2-vCPU KVM guests (e2e run with 20 s slices): perf plus the daemon
+used 1.08% to 4.43% of one CPU (0.5% to 2.2% of the machine). Most of it is the per-slice
+`perf script`; the default 60 s slices run it a third as often. The full results are in
+`test-results/` in the repo. The
 systemd unit caps the service at `CPUQuota=20%` and `MemoryMax=512M`. Disk use is a few MB
 per hour on small hosts, capped by `max_total_mb`.

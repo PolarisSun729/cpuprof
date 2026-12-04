@@ -1,0 +1,131 @@
+
+== 16:20:29 host
+6.1.0-10-amd64
+Debian GNU/Linux 12 (bookworm)
+cpus: 2
+perf version 6.1.176
+virt: kvm
+Python 3.11.2
+
+== 16:20:29 1. unit + component tests
+PASS: unit/component tests (Ran 30 tests)
+
+== 16:20:46 2. install as a systemd service (slice 20s for the test)
+PASS: install.sh + preflight
+[OK  ] python 3.11
+[OK  ] perf binary (perf): perf version 6.1.176
+[OK  ] privileges: root
+[OK  ] record event cpu-clock
+[OK  ] clock: CLOCK_REALTIME timestamps
+[OK  ] disk free at /var/lib: 90.6%
+installed. try: cpuprof status ; cpuprof query --at -5m -o /tmp/flame.svg
+PASS: daemon running, clock=realtime, perf pid 472113
+
+== 16:20:58 3. quiet baseline period (45s)
+
+== 16:21:43 4. incident: burn CPU in hot_spin_loop for 45s
+hot pid 472162 ran 16:21:43 ~ 16:22:28; asking about 16:22:05
+
+== 16:22:28 5. wait until the slices covering the incident are symbolized
+PASS: incident window indexed (waited 18s after it ended)
+start                end           busy      idle   lost      size
+2026-12-04 16:20:59  16:21:17        33      3560      0      1.3K
+2026-12-04 16:21:17  16:21:38       137      3910      0      2.6K
+2026-12-04 16:21:38  16:21:58      1676      2384      0      2.9K
+2026-12-04 16:21:58  16:22:19      2160      1896      0      2.6K
+2026-12-04 16:22:19  16:22:39      1080      2978      0      3.8K
+
+== 16:22:46 6. query the incident afterwards: top functions
+window : 2026-12-04 16:21:50 ~ 2026-12-04 16:22:20 (31s), 3 segment(s), coverage 100%
+samples: 3240 busy, 2898 idle, 3240 selected for the graph
+cpu    : 52.8% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%
+ rank  samples   self%  total%  function
+    1     2827  87.25%  87.28%  hot_spin_loop
+    2      241   7.44%   7.44%  warm_helper
+    3       24   0.74%   2.10%  [perf]
+    4       13   0.40%  97.28%  [libc.so.6]
+    5       12   0.37%   0.37%  [python3.11]
+    6       10   0.31%   0.31%  _PyEval_EvalFrameDefault
+    7        7   0.22%   0.22%  format_decode_[k]
+    8        6   0.19%   0.19%  module_get_kallsym_[k]
+    9        6   0.19%   0.19%  number_[k]
+   10        5   0.15%   0.15%  clear_page_erms_[k]
+   11        5   0.15%   0.15%  kallsyms_expand_symbol.constprop.0_[k]
+   12        4   0.12%   1.33%  seq_read_iter_[k]
+   13        3   0.09%   0.34%  [memfd:upx (deleted)]
+   14        3   0.09%   0.09%  established_get_first_[k]
+   15        3   0.09%   0.12%  _raw_spin_unlock_irqrestore_[k]
+PASS: hottest function at 16:22:05 is hot_spin_loop
+
+== 16:22:46 7. flame graph SVG, by wall-clock time string
+window : 2026-12-04 16:21:50 ~ 2026-12-04 16:22:20 (31s), 3 segment(s), coverage 100%
+samples: 3240 busy, 2898 idle, 3240 selected for the graph
+cpu    : 52.8% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%
+wrote /root/cpuprof-e2e/flame.svg
+hot_spin_loop: hot_spin_loop (2828 samples, 87.28%)
+PASS: flame.svg valid, hot_spin_loop <- handle_request <- main under 'hot'
+
+== 16:22:46 8. filters: --comm and --pid
+PASS: --comm keeps only the hot process (3 stacks)
+PASS: --pid 472162
+
+== 16:22:46 9. differential flame graph: incident vs quiet baseline
+== target
+window : 2026-12-04 16:21:50 ~ 2026-12-04 16:22:20 (31s), 3 segment(s), coverage 100%
+samples: 3240 busy, 2898 idle, 3240 selected for the graph
+cpu    : 52.8% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%
+== baseline
+window : 2026-12-04 16:21:05 ~ 2026-12-04 16:21:35 (31s), 2 segment(s), coverage 100%
+samples: 145 busy, 5944 idle, 145 selected for the graph
+cpu    : 2.4% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%
+wrote /root/cpuprof-e2e/diff.svg
+hot_spin_loop (2828 samples, 87.28%), +87.28% vs baseline fill 250 65 65
+PASS: diff.svg: hot_spin_loop is red (hotter than baseline)
+   delta   target     base  function (self time)
+ +87.25%   87.25%    0.00%  hot_spin_loop
+  +7.44%    7.44%    0.00%  warm_helper
+  +0.12%    0.12%    0.00%  seq_read_iter_[k]
+  +0.09%    0.09%    0.00%  [libcrypto.so.3]
+  +0.06%    0.06%    0.00%  copy_page_[k]
+  +0.06%    0.06%    0.00%  __fprintf_chk
+  +0.03%    0.03%    0.00%  xfs_filemap_map_pages_[k]
+  +0.03%    0.03%    0.00%  xfs_file_read_iter_[k]
+
+== 16:22:47 10. overhead of the black box while idle (60s)
+perf record : 0.58% of one CPU
+daemon+perf script (incl. children): 3.85% of one CPU
+total       : 4.43% of one CPU = 2.22% of the 2-CPU machine
+6.4M	/var/lib/cpuprof
+PASS: overhead 4.43% of one CPU (< 5%)
+
+== 16:23:47 11. self-healing
+killed perf 472113
+PASS: perf restarted by watchdog in ~3s (new pid 472473, restarts=1)
+killed daemon 472095
+PASS: daemon restarted by systemd in ~11s (new pid 472512)
+PASS: exactly one perf record process after restarts (no orphans)
+
+== 16:24:03 12. retention: total size cap on a copy of the real data
+gc removed: {"bytes": 13469, "failed": 0, "raw": 0, "runs": 0, "segments": 5, "steal": 0}
+cap 0.0144MB (15099 bytes): before 30211 bytes / 8 segments, after 11616 bytes / 3 segments
+PASS: gc cap: 30211 -> 11616 bytes (cap 15099), 8 -> 3 segments, newest kept
+
+== 16:24:03 13. low-disk protection pauses perf
+PASS: daemon paused itself on low disk (status=paused_low_disk)
+
+== 16:24:18 14. status
+daemon : running (pid 472512, heartbeat 0s ago)
+perf   : pid 472538, clock=realtime, restarts=0
+slices : 0 processed since start, last one 20s ago
+steal  : 0.8% (last minute)
+data   : 2026-12-04 16:20:59 ~ 2026-12-04 16:23:41, 8 segments, 5704 busy samples
+disk   : 6.9 MB used of 2048 MB cap, 90.6% free on the filesystem
+health : OK
+PASS: status healthy
+
+== 16:24:18 restore the default config (60s slices) and leave the black box running
+

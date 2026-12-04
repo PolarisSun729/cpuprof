@@ -1,0 +1,7 @@
+[OK  ] python 3.11
+[OK  ] perf binary (perf): perf version 6.1.192
+[OK  ] privileges: root
+[OK  ] record event cpu-clock
+[OK  ] clock: CLOCK_REALTIME timestamps
+[OK  ] disk free at /var/lib: 70.3%
+installed. try: cpuprof status ; cpuprof query --at -5m -o /tmp/flame.svg

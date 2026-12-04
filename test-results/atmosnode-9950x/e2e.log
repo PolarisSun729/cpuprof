@@ -1,0 +1,132 @@
+
+== 09:20:19 host
+6.12.117+deb13-cloud-amd64
+Debian GNU/Linux 13 (trixie)
+cpus: 2
+perf version 6.12.118
+virt: kvm
+Python 3.13.5
+
+== 09:20:19 1. unit + component tests
+PASS: unit/component tests (Ran 30 tests)
+
+== 09:20:32 2. install as a systemd service (slice 20s for the test)
+PASS: install.sh + preflight
+[OK  ] python 3.13
+[OK  ] perf binary (perf): perf version 6.12.118
+[OK  ] privileges: root
+[OK  ] record event cpu-clock
+[OK  ] clock: CLOCK_REALTIME timestamps
+[OK  ] disk free at /var/lib: 91.8%
+installed. try: cpuprof status ; cpuprof query --at -5m -o /tmp/flame.svg
+PASS: daemon running, clock=realtime, perf pid 120176
+
+== 09:20:37 3. quiet baseline period (45s)
+
+== 09:21:22 4. incident: burn CPU in hot_spin_loop for 45s
+hot pid 120204 ran 09:21:22 ~ 09:22:07; asking about 09:21:44
+
+== 09:22:07 5. wait until the slices covering the incident are symbolized
+PASS: incident window indexed (waited 15s after it ended)
+start                end           busy      idle   lost      size
+2026-12-04 09:20:37  09:20:56         5      3835      0      0.7K
+2026-12-04 09:20:56  09:21:17        24      3956      0      0.9K
+2026-12-04 09:21:17  09:21:37      1479      2501      0      0.9K
+2026-12-04 09:21:37  09:21:57      2024      1956      0      1.3K
+2026-12-04 09:21:57  09:22:17      1005      2975      0      1.4K
+
+== 09:22:21 6. query the incident afterwards: top functions
+window : 2026-12-04 09:21:29 ~ 2026-12-04 09:21:59 (31s), 3 segment(s), coverage 100%
+samples: 3127 busy, 3011 idle, 3127 selected for the graph
+cpu    : 50.9% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%
+ rank  samples   self%  total%  function
+    1     2831  90.53%  90.60%  hot_spin_loop
+    2      236   7.55%   7.55%  warm_helper
+    3       13   0.42%   0.45%  [perf]
+    4        7   0.22%  99.10%  [libc.so.6]
+    5        7   0.22%   0.22%  kallsyms_expand_symbol.constprop.0_[k]
+    6        5   0.16%   0.16%  [python3.13]
+    7        2   0.06%   0.06%  [memfd:upx (deleted)]
+    8        2   0.06%   0.06%  format_decode_[k]
+    9        2   0.06%   0.06%  [libstdc++.so.6.0.33]
+   10        2   0.06%   0.06%  number_[k]
+   11        2   0.06%   0.22%  vsnprintf_[k]
+   12        1   0.03%   0.03%  fdget_[k]
+   13        1   0.03%   0.03%  flush_tlb_mm_range_[k]
+   14        1   0.03%   0.03%  [libsystemd-shared-257.so]
+   15        1   0.03%   0.03%  _dbus_validate_path
+PASS: hottest function at 09:21:44 is hot_spin_loop
+
+== 09:22:21 7. flame graph SVG, by wall-clock time string
+window : 2026-12-04 09:21:29 ~ 2026-12-04 09:21:59 (31s), 3 segment(s), coverage 100%
+samples: 3127 busy, 3011 idle, 3127 selected for the graph
+cpu    : 50.9% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%
+wrote /root/cpuprof-e2e/flame.svg
+hot_spin_loop: hot_spin_loop (2833 samples, 90.60%)
+PASS: flame.svg valid, hot_spin_loop <- handle_request <- main under 'hot'
+
+== 09:22:21 8. filters: --comm and --pid
+PASS: --comm keeps only the hot process (4 stacks)
+PASS: --pid 120204
+
+== 09:22:21 9. differential flame graph: incident vs quiet baseline
+== target
+window : 2026-12-04 09:21:29 ~ 2026-12-04 09:21:59 (31s), 3 segment(s), coverage 100%
+samples: 3127 busy, 3011 idle, 3127 selected for the graph
+cpu    : 50.9% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%
+== baseline
+window : 2026-12-04 09:20:44 ~ 2026-12-04 09:21:14 (31s), 2 segment(s), coverage 100%
+samples: 24 busy, 6114 idle, 24 selected for the graph
+cpu    : 0.4% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.0%
+wrote /root/cpuprof-e2e/diff.svg
+hot_spin_loop (2833 samples, 90.60%), +90.60% vs baseline fill 250 65 65
+PASS: diff.svg: hot_spin_loop is red (hotter than baseline)
+   delta   target     base  function (self time)
+ +90.53%   90.53%    0.00%  hot_spin_loop
+  +7.55%    7.55%    0.00%  warm_helper
+  +0.22%    0.22%    0.00%  kallsyms_expand_symbol.constprop.0_[k]
+  +0.06%    0.06%    0.00%  number_[k]
+  +0.06%    0.06%    0.00%  [memfd:upx (deleted)]
+  +0.06%    0.06%    0.00%  [libstdc++.so.6.0.33]
+  +0.03%    0.03%    0.00%  wq_worker_running_[k]
+  +0.03%    0.03%    0.00%  vfs_statx_[k]
+
+== 09:22:21 10. overhead of the black box while idle (60s)
+perf record : 0.18% of one CPU
+daemon+perf script (incl. children): 0.90% of one CPU
+total       : 1.08% of one CPU = 0.54% of the 2-CPU machine
+5.4M	/var/lib/cpuprof
+PASS: overhead 1.08% of one CPU (< 5%)
+
+== 09:23:21 11. self-healing
+killed perf 120176
+PASS: perf restarted by watchdog in ~3s (new pid 120361, restarts=1)
+killed daemon 120163
+PASS: daemon restarted by systemd in ~9s (new pid 120394)
+PASS: exactly one perf record process after restarts (no orphans)
+
+== 09:23:34 12. retention: total size cap on a copy of the real data
+gc removed: {"bytes": 6813, "failed": 0, "raw": 0, "runs": 0, "segments": 6, "steal": 0}
+cap 0.0051MB (5347 bytes): before 10642 bytes / 8 segments, after 2378 bytes / 2 segments
+PASS: gc cap: 10642 -> 2378 bytes (cap 5347), 8 -> 2 segments, newest kept
+
+== 09:23:34 13. low-disk protection pauses perf
+PASS: daemon paused itself on low disk (status=paused_low_disk)
+
+== 09:23:49 14. status
+daemon : running (pid 120394, heartbeat 0s ago)
+perf   : pid 120404, clock=realtime, restarts=0
+slices : 0 processed since start, last one 18s ago
+steal  : 0.0% (last minute)
+data   : 2026-12-04 09:20:37 ~ 2026-12-04 09:23:17, 8 segments, 4665 busy samples
+disk   : 6.1 MB used of 2048 MB cap, 91.8% free on the filesystem
+health : OK
+PASS: status healthy
+
+== 09:23:49 restore the default config (60s slices) and leave the black box running
+
+RESULT: 16 passed, 0 failed  (vps-5598, 2026-12-04 09:23:51)

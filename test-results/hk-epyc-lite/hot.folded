@@ -1,0 +1,5 @@
+hot;[libc.so.6];main;handle_request;hot_spin_loop 2817
+hot;[libc.so.6];main;handle_request;hot_spin_loop;asm_common_interrupt_[k];common_interrupt_[k];__irq_exit_rcu_[k];handle_softirqs_[k] 2
+hot;[libc.so.6];main;handle_request;hot_spin_loop;asm_sysvec_apic_timer_interrupt_[k];sysvec_apic_timer_interrupt_[k];__irq_exit_rcu_[k];handle_softirqs_[k];rebalance_domains_[k];load_balance_[k] 1
+hot;[libc.so.6];main;handle_request;hot_spin_loop;asm_sysvec_apic_timer_interrupt_[k];sysvec_apic_timer_interrupt_[k];__irq_exit_rcu_[k];handle_softirqs_[k];run_rebalance_domains_[k];update_blocked_averages_[k] 1
+hot;[libc.so.6];main;handle_request;warm_helper 247

@@ -1,0 +1,16 @@
+ rank  samples   self%  total%  function
+    1     2809  88.75%  89.00%  hot_spin_loop
+    2      250   7.90%   7.93%  warm_helper
+    3       17   0.54%   1.55%  [perf]
+    4        9   0.28%   0.32%  exit_to_user_mode_prepare_[k]
+    5        9   0.28%   0.28%  [python3.11]
+    6        8   0.25%  98.58%  [libc.so.6]
+    7        6   0.19%   0.19%  kallsyms_expand_symbol.constprop.0_[k]
+    8        5   0.16%   0.16%  _raw_spin_unlock_irqrestore_[k]
+    9        4   0.13%   0.22%  [memfd:upx (deleted)]
+   10        4   0.13%   0.13%  module_get_kallsym_[k]
+   11        4   0.13%   0.13%  number_[k]
+   12        3   0.09%   0.41%  update_iter_[k]
+   13        3   0.09%   0.09%  format_decode_[k]
+   14        2   0.06%   0.22%  [agent]
+   15        2   0.06%   0.06%  _PyEval_EvalFrameDefault

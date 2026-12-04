@@ -1,0 +1,4 @@
+window : 2026-12-04 08:21:41 ~ 2026-12-04 08:22:11 (31s), 3 segment(s), coverage 100%
+samples: 3165 busy, 2973 idle, 3165 selected for the graph
+cpu    : 51.6% utilization of non-stolen CPU time (busy / (busy + idle))
+steal  : avg 0.0%, max 0.5%

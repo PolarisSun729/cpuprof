@@ -1,0 +1,47 @@
+test_file_and_overrides (test_cpuprof.ConfigTests.test_file_and_overrides) ... ok
+test_aggregator_idle_and_roundtrip (test_cpuprof.ParseTests.test_aggregator_idle_and_roundtrip) ... ok
+test_monotonic_offset (test_cpuprof.ParseTests.test_monotonic_offset) ... ok
+test_real_perf_output (test_cpuprof.ParseTests.test_real_perf_output) ... ok
+test_synthetic_details (test_cpuprof.ParseTests.test_synthetic_details) ... ok
+test_filters (test_cpuprof.QueryTests.test_filters) ... ok
+test_gap_warning (test_cpuprof.QueryTests.test_gap_warning) ... ok
+test_second_granularity (test_cpuprof.QueryTests.test_second_granularity) ... ok
+test_summary_and_top (test_cpuprof.QueryTests.test_summary_and_top) ... ok
+test_window_spanning_segments (test_cpuprof.QueryTests.test_window_spanning_segments) ... ok
+test_steal_pct_and_warning (test_cpuprof.StealTests.test_steal_pct_and_warning) ... ok
+test_gc_raw_window_and_size (test_cpuprof.StorageTests.test_gc_raw_window_and_size) ... ok
+test_gc_removes_finished_empty_runs_but_not_current (test_cpuprof.StorageTests.test_gc_removes_finished_empty_runs_but_not_current) ... ok
+test_gc_retention_age (test_cpuprof.StorageTests.test_gc_retention_age) ... ok
+test_gc_total_cap_removes_raw_then_oldest (test_cpuprof.StorageTests.test_gc_total_cap_removes_raw_then_oldest) ... ok
+test_rebuild_index_recovers_orphans (test_cpuprof.StorageTests.test_rebuild_index_recovers_orphans) ... ok
+test_torn_index_line_is_ignored (test_cpuprof.StorageTests.test_torn_index_line_is_ignored) ... ok
+test_diff_colors (test_cpuprof.SvgTests.test_diff_colors) ... ok
+test_empty (test_cpuprof.SvgTests.test_empty) ... ok
+test_flamegraph_is_valid_and_complete (test_cpuprof.SvgTests.test_flamegraph_is_valid_and_complete) ... ok
+test_durations_and_windows (test_cpuprof.TimeTests.test_durations_and_windows) ... ok
+test_formats (test_cpuprof.TimeTests.test_formats) ... ok
+test_missing_perf_fails_fast (test_daemon.DaemonTests.test_missing_perf_fails_fast) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/cpuprof-daemon-flmt4lmx/daemon.log' mode='w' encoding='UTF-8'>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_monotonic_fallback (test_daemon.DaemonTests.test_monotonic_fallback) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/cpuprof-daemon-ru36k2_z/daemon.log' mode='w' encoding='UTF-8'>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_pipeline_selfheal_and_shutdown (test_daemon.DaemonTests.test_pipeline_selfheal_and_shutdown) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/cpuprof-daemon-edcjhowc/daemon.log' mode='w' encoding='UTF-8'>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_stall_detection (test_daemon.DaemonTests.test_stall_detection) ... ok
+/usr/lib/python3.13/unittest/suite.py:84: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/cpuprof-daemon-0xabfkzs/daemon.log' mode='w' encoding='UTF-8'>
+  return self.run(*args, **kwds)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_bundled_scripts_match_repo (test_skill.SkillTests.test_bundled_scripts_match_repo) ... ok
+test_every_command_in_skill_exists (test_skill.SkillTests.test_every_command_in_skill_exists) ... ok
+test_frontmatter (test_skill.SkillTests.test_frontmatter) ... ok
+test_referenced_files_exist (test_skill.SkillTests.test_referenced_files_exist) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 13.642s
+
+OK

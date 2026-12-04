@@ -1,0 +1,3 @@
+hot;[libc.so.6];main;handle_request;hot_spin_loop 2827
+hot;[libc.so.6];main;handle_request;hot_spin_loop;asm_common_interrupt_[k];common_interrupt_[k];__irq_exit_rcu_[k];__softirqentry_text_start_[k];net_rx_action_[k] 1
+hot;[libc.so.6];main;handle_request;warm_helper 241

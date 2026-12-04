@@ -1,0 +1,16 @@
+ rank  samples   self%  total%  function
+    1     2817  87.24%  87.36%  hot_spin_loop
+    2      247   7.65%   7.65%  warm_helper
+    3       28   0.87%   1.08%  [memfd:upx (deleted)]
+    4       17   0.53%   0.62%  [komari]
+    5       17   0.53%   1.55%  [perf]
+    6        8   0.25%  97.24%  [libc.so.6]
+    7        6   0.19%   0.19%  finish_task_switch.isra.0_[k]
+    8        4   0.12%   0.37%  vsnprintf_[k]
+    9        3   0.09%   0.15%  exit_to_user_mode_prepare_[k]
+   10        3   0.09%   0.09%  _raw_spin_unlock_irqrestore_[k]
+   11        3   0.09%   0.09%  format_decode_[k]
+   12        3   0.09%   0.09%  kallsyms_expand_symbol.constprop.0_[k]
+   13        3   0.09%   0.46%  [postgres]
+   14        2   0.06%   0.06%  memcpy_[k]
+   15        2   0.06%   0.06%  _PyEval_EvalFrameDefault

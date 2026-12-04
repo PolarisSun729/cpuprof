@@ -1,0 +1,3 @@
+2026-12-04 08:23:54 cpuprof[274493]: starting: perf version 6.1.192, event=cpu-clock freq=99Hz callgraph=fp slice=60s clock=realtime data=/tmp/cpuprof-low
+2026-12-04 08:23:54 cpuprof[274493]: disk free 87.5% < 99.9%: pausing perf to protect the host
+2026-12-04 08:24:08 cpuprof[274493]: stopping

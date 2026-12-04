@@ -1,0 +1,9 @@
+   delta   target     base  function (self time)
+ +87.25%   87.25%    0.00%  hot_spin_loop
+  +7.44%    7.44%    0.00%  warm_helper
+  +0.12%    0.12%    0.00%  seq_read_iter_[k]
+  +0.09%    0.09%    0.00%  [libcrypto.so.3]
+  +0.06%    0.06%    0.00%  copy_page_[k]
+  +0.06%    0.06%    0.00%  __fprintf_chk
+  +0.03%    0.03%    0.00%  xfs_filemap_map_pages_[k]
+  +0.03%    0.03%    0.00%  xfs_file_read_iter_[k]

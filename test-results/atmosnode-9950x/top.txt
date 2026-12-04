@@ -1,0 +1,16 @@
+ rank  samples   self%  total%  function
+    1     2831  90.53%  90.60%  hot_spin_loop
+    2      236   7.55%   7.55%  warm_helper
+    3       13   0.42%   0.45%  [perf]
+    4        7   0.22%  99.10%  [libc.so.6]
+    5        7   0.22%   0.22%  kallsyms_expand_symbol.constprop.0_[k]
+    6        5   0.16%   0.16%  [python3.13]
+    7        2   0.06%   0.06%  [memfd:upx (deleted)]
+    8        2   0.06%   0.06%  format_decode_[k]
+    9        2   0.06%   0.06%  [libstdc++.so.6.0.33]
+   10        2   0.06%   0.06%  number_[k]
+   11        2   0.06%   0.22%  vsnprintf_[k]
+   12        1   0.03%   0.03%  fdget_[k]
+   13        1   0.03%   0.03%  flush_tlb_mm_range_[k]
+   14        1   0.03%   0.03%  [libsystemd-shared-257.so]
+   15        1   0.03%   0.03%  _dbus_validate_path
