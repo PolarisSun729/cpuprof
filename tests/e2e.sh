@@ -119,22 +119,26 @@ for i in $(seq 1 30); do ND=$(state pid); [ "$ND" != "$D" ] && [ "$(state status
 sleep 3; n=$(pgrep -fc '^perf record'); [ "$n" -eq 1 ] && ok "exactly one perf record process after restarts (no orphans)" || { bad "$n perf record processes"; ps -ef | grep '[p]erf record'; }
 
 step "12. retention: total size cap on a copy of the real data"
-rm -rf /tmp/cpuprof-gc && cp -a /var/lib/cpuprof /tmp/cpuprof-gc
-printf '[cpuprof]\ndata_dir = /tmp/cpuprof-gc\nmax_total_mb = 0.05\nraw_max_mb = 0\n' > /tmp/cpuprof-gc.conf
-# what GC may delete: symbolized segments + processed raw slices (not perf's in-progress file or state)
-deletable() { find /tmp/cpuprof-gc/data /tmp/cpuprof-gc/raw -type f \( -name '*.folded.gz' -o -name 'perf.data.*.done' \) -printf '%s\n' | awk '{s+=$1} END {print s+0}'; }
-before=$(deletable); segs0=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
+# symbolized history only (no raw/perf.data), cap at half its size: the oldest must go, the newest must stay
+rm -rf /tmp/cpuprof-gc && mkdir -p /tmp/cpuprof-gc && cp -a /var/lib/cpuprof/data /var/lib/cpuprof/index.jsonl /tmp/cpuprof-gc/
+before=$(du -sb /tmp/cpuprof-gc | cut -f1); segs0=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
+newest0=$(tail -1 /tmp/cpuprof-gc/index.jsonl | python3 -c "import json,sys;print(json.load(sys.stdin)['end'])")
+cap=$(python3 -c "print(round($before / 2 / 1048576, 4))")
+printf '[cpuprof]\ndata_dir = /tmp/cpuprof-gc\nmax_total_mb = %s\nretention_hours = 1000\n' "$cap" > /tmp/cpuprof-gc.conf
 cpuprof -c /tmp/cpuprof-gc.conf gc
-after=$(deletable); segs1=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
-echo "deletable data: before $before bytes ($segs0 segments), after $after bytes ($segs1 segments); total dir $(du -sb /tmp/cpuprof-gc | cut -f1) bytes"
-[ "$after" -le 52429 ] && [ "$segs1" -lt "$segs0" ] && ok "gc enforced the 50KB cap ($before -> $after bytes of data)" || bad "gc cap ($after)"
+after=$(du -sb /tmp/cpuprof-gc | cut -f1); segs1=$(wc -l < /tmp/cpuprof-gc/index.jsonl)
+newest1=$(tail -1 /tmp/cpuprof-gc/index.jsonl | python3 -c "import json,sys;print(json.load(sys.stdin)['end'])")
+limit=$(python3 -c "print(int($cap * 1048576))")
+echo "cap ${cap}MB ($limit bytes): before $before bytes / $segs0 segments, after $after bytes / $segs1 segments"
+[ "$after" -le "$limit" ] && [ "$segs1" -lt "$segs0" ] && [ "$segs1" -ge 1 ] && [ "$newest1" = "$newest0" ] \
+  && ok "gc cap: $before -> $after bytes (cap $limit), $segs0 -> $segs1 segments, newest kept" || bad "gc cap ($after > $limit or newest lost)"
 
 step "13. low-disk protection pauses perf"
 printf '[cpuprof]\ndata_dir = /tmp/cpuprof-low\nmin_free_pct = 99.9\nresume_free_pct = 99.9\n' > /tmp/cpuprof-low.conf
-rm -rf /tmp/cpuprof-low; timeout 15 cpuprof -c /tmp/cpuprof-low.conf daemon > "$OUT/lowdisk.log" 2>&1 & sleep 10
+rm -rf /tmp/cpuprof-low; timeout 15 cpuprof -c /tmp/cpuprof-low.conf daemon > "$OUT/lowdisk.log" 2>&1 & LOWPID=$!; sleep 10
 st=$(python3 -c "import json;print(json.load(open('/tmp/cpuprof-low/state.json'))['status'])" 2>/dev/null)
 [ "$st" = paused_low_disk ] && ok "daemon paused itself on low disk (status=$st)" || { bad "low disk status=$st"; cat "$OUT/lowdisk.log"; }
-wait; rm -rf /tmp/cpuprof-low /tmp/cpuprof-gc /tmp/cpuprof-*.conf
+wait $LOWPID; rm -rf /tmp/cpuprof-low /tmp/cpuprof-gc /tmp/cpuprof-*.conf
 
 step "14. status"
 cpuprof status | tee "$OUT/status.txt"; [ "${PIPESTATUS[0]}" -eq 0 ] && ok "status healthy" || bad "status degraded"
